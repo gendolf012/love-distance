@@ -15,135 +15,411 @@ main{max-width:760px;margin:auto;padding:0 14px 100px}.card{background:rgba(255,
 h2{font-size:18px;margin:0 0 12px;color:#8f4e6d}h3{font-size:15px;margin:0 0 7px}p{line-height:1.45}.muted{color:var(--muted);font-size:13px}
 input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffafd;color:var(--ink);outline:none;margin:5px 0 10px}textarea{min-height:85px;resize:vertical}
 button{border:0;border-radius:14px;padding:11px 15px;background:#e99bb7;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#fff0f5;color:#995875;border:1px solid var(--line)}button.ghost{background:transparent;color:#a35f7b;padding:8px}button:disabled{opacity:.5}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{background:#fff4f8;border:1px solid var(--line);border-radius:16px;padding:13px;text-align:left;color:var(--ink)}.tile b{display:block;color:#a65d7b;margin:5px 0}.tile span{font-size:12px;color:var(--muted)}
-.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffafcF2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs button{background:transparent;color:#a36a83;padding:7px 4px;font-size:11px;flex:1}.tabs button.active{color:#8e3f63;background:#ffedf4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>.fit{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{background:#fff4f8;border:1px solid var(--line);border-radius:16px;padding:13px;text-align:left;color:var(--ink)}.tile b{display:block;color:#a65d7b;margin:5px 0}.tile span{font-size:12px;color:var(--muted)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffafcF2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs button{background:transparent;color:#a36a83;padding:7px 2px;font-size:11px;flex:1}.tabs button.active{color:#8e3f63;background:#ffedf4}
 .page{display:none}.page.active{display:block}.count{font:34px Georgia,serif;color:#a04e73}.count small{font:11px -apple-system;color:var(--muted);display:block}
-.item{border-bottom:1px solid #f7e7ed;padding:11px 0}.item:last-child{border:0}.tag{display:inline-block;background:#ffedf4;color:#a45a78;border-radius:20px;padding:4px 9px;font-size:11px}
-#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#8e4d6c;color:white;border-radius:20px;padding:10px 15px;z-index:20;display:none;max-width:90%;font-size:13px}
+.item{border-bottom:1px solid #f7e7ed;padding:11px 0}.item:last-child{border:0}.tag{display:inline-block;background:#ffedf4;color:#a45a78;border-radius:20px;padding:4px 9px;font-size:11px}.tag.wait{background:#fff3d9;color:#9a6b1e}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#8e4d6c;color:white;border-radius:20px;padding:10px 15px;z-index:80;display:none;max-width:90%;font-size:13px}
 #hugPulse{font-size:42px;text-align:center;min-height:55px}.hidden{display:none!important}.letter{white-space:pre-wrap;background:#fff6fa;border-radius:14px;padding:13px}
 footer{text-align:center;color:#b28a9c;font-size:11px;padding:20px}
+
+/* фото в воспоминаниях */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line)}
+#photoPreview{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+#photoPreview .thumb{position:relative;width:72px;height:72px}
+#photoPreview .thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+#photoPreview .thumb button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;padding:0;border-radius:50%;background:#8e4d6c;font-size:13px;line-height:22px}
+button.danger{color:#b23a5c}
+
+/* блиц */
+.answer{margin:8px 0 0 14px;padding:9px 12px;border-left:3px solid #e99bb7;background:#fff9fc;border-radius:0 12px 12px 0}
+.answer b{font-size:13px;color:#a45a78}.answer p{margin:3px 0 0;white-space:pre-wrap}
+
+/* объятие: полноэкранное увеличение */
+#hugOverlay{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 38%,#fff 0,#ffd9e7 62%,#f7b4cd 100%);clip-path:circle(0% at 50% 50%);pointer-events:none;transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}
+#hugOverlay.show{clip-path:circle(150% at 50% 50%);pointer-events:auto}
+#hugOverlay .hugBig{font-size:min(52vw,240px);line-height:1.1;animation:beat 1.3s ease-in-out infinite}
+#hugOverlay h2{font:500 26px Georgia,serif;color:#8a3d62;margin:0}#hugOverlay p{margin:0 0 14px;color:#9a5c78}
+#hugOverlay .row{width:100%;max-width:360px}
+@keyframes beat{0%,100%{transform:scale(.92)}50%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#hugOverlay .hugBig{animation:none}#hugOverlay{transition:none}}
 @media(min-width:650px){main{padding-top:8px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+
+<div id="hugOverlay" role="dialog" aria-live="assertive" aria-label="Объятие">
+<div class="hugBig">🫶</div>
+<h2 id="hugFrom">Тебя обнимают</h2>
+<p>Тёплое объятие через расстояние</p>
+<div class="row"><button id="hugBack">Обнять в ответ 🫶</button><button class="secondary" id="hugClose">Закрыть</button></div>
+</div>
+
 <header><div class="eyebrow">ваше маленькое общее место</div><h1>Теплее расстояния</h1><p>Два сердца · одно пространство</p></header>
 <main>
 <section id="home" class="page active">
- <div class="card hero"><div class="heart">♡</div><div class="eyebrow">даже если мы далеко</div><h2 id="welcome">Здесь начинается ваше «мы»</h2><p class="muted" id="pairStatus">Создайте комнату или присоединитесь по коду.</p><div id="pairControls">
- <input id="yourName" placeholder="Как тебя называть?"><div class="row"><button id="createRoom">Создать нашу комнату</button><button class="secondary" id="joinToggle">Есть код</button></div>
- <div id="joinBox" class="hidden"><input id="roomCode" placeholder="Код комнаты"><button class="secondary" id="joinRoom">Присоединиться</button></div></div>
- <div id="connectedBox" class="hidden"><p class="muted">Участники комнаты:</p>
+<div class="card hero"><div class="heart">♡</div><div class="eyebrow">даже если мы далеко</div><h2 id="welcome">Здесь начинается ваше «мы»</h2><p class="muted" id="pairStatus">Создайте комнату или присоединитесь по коду.</p><div id="pairControls">
+<input id="yourName" placeholder="Как тебя называть?"><div class="row"><button id="createRoom">Создать нашу комнату</button><button class="secondary" id="joinToggle">Есть код</button></div>
+<div id="joinBox" class="hidden"><input id="roomCode" placeholder="Код комнаты"><button class="secondary" id="joinRoom">Присоединиться</button></div></div>
+<div id="connectedBox" class="hidden"><p class="muted">Участники комнаты:</p>
 <div id="membersList">Загрузка...</div><span class="tag">Вы вместе в одной комнате</span><p class="muted">Код для второго человека: <b id="shareCode"></b></p><button class="secondary" id="copyCode">Скопировать код</button></div>
- </div>
- <div class="card"><h2>До вашей встречи</h2><div class="count" id="countdown">—<small>Установите дату встречи</small></div><div class="row"><input type="datetime-local" id="meetDate"><button id="saveDate">Сохранить</button></div></div>
- <div class="grid">
-  <button class="tile" data-go="letters">💌<b>Секретные письма</b><span>Оставляйте слова друг другу</span></button>
-  <button class="tile" data-go="memories">📷<b>Наши воспоминания</b><span>Сохраняйте важные моменты</span></button>
-  <button class="tile" data-go="hug">🫶<b>Объятие</b><span>Отправьте тёплый знак</span></button>
-  <button class="tile" data-go="voice">🎙️<b>Голосовые</b><span>Сохраните голосовое послание</span></button>
-  <button class="tile" data-go="games">🎲<b>Игры для двоих</b><span>Вопросы и мини-викторина</span></button>
-  <button class="tile" data-go="settings">⚙️<b>Настройки</b><span>Имя и уведомления</span></button>
- </div>
+</div>
+<div class="card"><h2>До вашей встречи</h2><div class="count" id="countdown">—<small>Установите дату встречи</small></div><div class="row"><input type="datetime-local" id="meetDate"><button id="saveDate">Сохранить</button></div></div>
+<div class="grid">
+<button class="tile" data-go="letters">💌<b>Секретные письма</b><span>Оставляйте слова друг другу</span></button>
+<button class="tile" data-go="memories">📷<b>Наши воспоминания</b><span>Моменты с фотографиями</span></button>
+<button class="tile" data-go="hug">🫶<b>Объятие</b><span>Отправьте тёплый знак</span></button>
+<button class="tile" data-go="voice">🎙️<b>Голосовые</b><span>Сохраните голосовое послание</span></button>
+<button class="tile" data-go="blitz">⚡<b>Блиц</b><span>Вопрос — и ответ под ним</span></button>
+<button class="tile" data-go="games">🎲<b>Игры для двоих</b><span>Вопросы и мини-викторина</span></button>
+<button class="tile" data-go="settings">⚙️<b>Настройки</b><span>Имя и уведомления</span></button>
+</div>
 </section>
+
 <section id="letters" class="page">
- <div class="card"><h2>💌 Секретное письмо</h2><p class="muted">Напишите то, что хочется сказать. Письмо увидит только участник вашей комнаты.</p><input id="letterTitle" placeholder="Тема письма"><textarea id="letterText" placeholder="Я хотел(а) тебе сказать..."></textarea><button id="sendLetter">Отправить письмо</button></div>
- <div class="card"><h2>Письма для вас</h2><div id="lettersList" class="muted">Пока писем нет.</div></div>
+<div class="card"><h2>💌 Секретное письмо</h2><p class="muted">Напишите то, что хочется сказать. Письмо увидит только участник вашей комнаты.</p><input id="letterTitle" placeholder="Тема письма"><textarea id="letterText" placeholder="Я хотел(а) тебе сказать..."></textarea><button id="sendLetter">Отправить письмо</button></div>
+<div class="card"><h2>Письма для вас</h2><div id="lettersList" class="muted">Пока писем нет.</div></div>
 </section>
+
 <section id="memories" class="page">
- <div class="card"><h2>📷 Общие воспоминания</h2><input id="memoryTitle" placeholder="Название момента"><textarea id="memoryText" placeholder="Почему мы хотим это запомнить?"></textarea><button id="addMemory">Сохранить воспоминание</button><p class="muted">В этой стартовой версии добавляются текстовые воспоминания. Фото можно прикрепить в следующем обновлении.</p></div>
- <div class="card"><h2>Наша история</h2><div id="memoriesList" class="muted">Здесь появятся ваши моменты.</div></div>
+<div class="card"><h2>📷 Общие воспоминания</h2>
+<input id="memoryTitle" placeholder="Название момента">
+<textarea id="memoryText" placeholder="Почему мы хотим это запомнить?"></textarea>
+<input id="memoryPhotos" type="file" accept="image/*" multiple class="hidden">
+<div class="row"><button class="secondary" id="pickPhotos" type="button">📎 Добавить фото</button><button id="addMemory">Сохранить воспоминание</button></div>
+<div id="photoPreview"></div>
+<p class="muted" id="memoryStatus">До 6 фотографий. Они сжимаются перед загрузкой.</p></div>
+<div class="card"><h2>Наша история</h2><div id="memoriesList" class="muted">Здесь появятся ваши моменты.</div></div>
 </section>
+
 <section id="hug" class="page">
- <div class="card hero"><h2>Объятие на расстоянии</h2><div id="hugPulse">🫶</div><p>Нажми, чтобы отправить человеку тёплое объятие.</p><button id="sendHug">Отправить объятие</button><p class="muted" id="hugInfo">Ваши объятия появятся здесь.</p></div>
+<div class="card hero"><h2>Объятие на расстоянии</h2><div id="hugPulse">🫶</div><p>Нажми, чтобы отправить человеку тёплое объятие.</p><button id="sendHug">Отправить объятие</button><p class="muted" id="hugInfo">Ваши объятия появятся здесь.</p></div>
 </section>
+
 <section id="voice" class="page">
- <div class="card"><h2>🎙️ Голосовое послание</h2><p class="muted">Запишите короткое сообщение и сохраните его в общей комнате. Браузер попросит доступ к микрофону.</p><div class="row"><button id="recordVoice">● Начать запись</button><button class="secondary" id="stopVoice" disabled>Остановить</button></div><p id="recordStatus" class="muted">Запись ещё не начата.</p></div>
- <div class="card"><h2>Голосовые для вас</h2><div id="voicesList" class="muted">Пока нет записей.</div></div>
+<div class="card"><h2>🎙️ Голосовое послание</h2><p class="muted">Запишите короткое сообщение (до 2 минут) и сохраните его в общей комнате. Браузер попросит доступ к микрофону.</p><div class="row"><button id="recordVoice">● Начать запись</button><button class="secondary" id="stopVoice" disabled>Остановить и отправить</button></div><p id="recordStatus" class="muted">Запись ещё не начата.</p></div>
+<div class="card"><h2>Голосовые для вас</h2><div id="voicesList" class="muted">Пока нет записей.</div></div>
 </section>
+
+<section id="blitz" class="page">
+<div class="card"><h2>⚡ Блиц</h2><p class="muted">Оставь вопрос — партнёр ответит прямо под ним. Новые вопросы и ответы появляются сразу.</p>
+<textarea id="blitzText" placeholder="Например: что бы ты съел(а) прямо сейчас?"></textarea><button id="sendBlitz">Задать вопрос</button></div>
+<div class="card"><h2>Вопросы и ответы</h2><div id="blitzList" class="muted">Пока вопросов нет.</div></div>
+</section>
+
 <section id="games" class="page">
- <div class="card"><h2>🎲 Вопрос друг другу</h2><p id="question" class="letter">Нажмите кнопку, чтобы получить вопрос.</p><button id="newQuestion">Новый вопрос</button></div>
- <div class="card"><h2>💗 Насколько хорошо мы знаем друг друга?</h2><p class="muted">Выберите ответ, а потом сравните его с ответом партнёра в переписке.</p><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizResult" class="muted"></p><button class="secondary" id="newQuiz">Другой раунд</button></div>
+<div class="card"><h2>🎲 Вопрос друг другу</h2><p id="question" class="letter">Нажмите кнопку, чтобы получить вопрос.</p><button id="newQuestion">Новый вопрос</button></div>
+<div class="card"><h2>💗 Насколько хорошо мы знаем друг друга?</h2><p class="muted">Выберите ответ, а потом сравните его с ответом партнёра в переписке.</p><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizResult" class="muted"></p><button class="secondary" id="newQuiz">Другой раунд</button></div>
 </section>
+
 <section id="settings" class="page">
- <div class="card"><h2>Настройки комнаты</h2><label class="muted">Ваше имя</label><input id="settingsName" placeholder="Имя"><button id="saveName">Сохранить имя</button><hr style="border:0;border-top:1px solid #f4dce6;margin:18px 0"><h3>Уведомления</h3><p class="muted">Можно включить уведомления в браузере. На iPhone push-уведомления для сайта требуют установки на экран «Домой» и отдельной настройки push-сервиса; в этой версии есть обновление комнаты и уведомления внутри сайта.</p><button class="secondary" id="enableNotifications">Разрешить уведомления браузера</button><p class="muted" id="notifyStatus"></p><button class="ghost" id="leaveRoom">Выйти из комнаты на этом устройстве</button></div>
+<div class="card"><h2>Настройки комнаты</h2><label class="muted">Ваше имя</label><input id="settingsName" placeholder="Имя"><button id="saveName">Сохранить имя</button><hr style="border:0;border-top:1px solid #f4dce6;margin:18px 0"><h3>Уведомления</h3><p class="muted">Уведомление об объятии приходит, пока приложение открыто или свёрнуто. Нажатие на него открывает объятие на весь экран с кнопкой «Обнять в ответ». Если приложение полностью закрыто, для уведомлений нужен push-сервис (FCM).</p><button class="secondary" id="enableNotifications">Разрешить уведомления</button><p class="muted" id="notifyStatus"></p><button class="ghost" id="leaveRoom">Выйти из комнаты на этом устройстве</button></div>
 </section>
 </main>
 <nav class="tabs">
-<button class="active" data-page="home">♡<br>Главная</button><button data-page="letters">✉<br>Письма</button><button data-page="memories">▧<br>Моменты</button><button data-page="voice">♫<br>Голос</button><button data-page="games">✧<br>Игры</button>
+<button class="active" data-page="home">♡<br>Главная</button><button data-page="letters">✉<br>Письма</button><button data-page="memories">▧<br>Моменты</button><button data-page="voice">♫<br>Голос</button><button data-page="blitz">⚡<br>Блиц</button><button data-page="games">✧<br>Игры</button>
 </nav>
 <footer>Сделано с нежностью · храните код комнаты только с тем, кому доверяете</footer>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import {getFirestore,doc,setDoc,getDoc,updateDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import {getStorage,ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
 
-// 1) Вставьте конфигурацию Firebase из консоли Firebase.
 const firebaseConfig = {
-  apiKey: "AIzaSyC9-xFUHHkA-YqJjmyKfR2A5zFBuu9dgxg",
-  authDomain: "love-distance-32c53.firebaseapp.com",
-  projectId: "love-distance-32c53",
-  storageBucket: "love-distance-32c53.firebasestorage.app",
-  messagingSenderId: "908496005781",
-  appId: "1:908496005781:web:ada9f92c7680f8536b499c",
-  measurementId: "G-1FZH9QELN5"
+apiKey: "AIzaSyC9-xFUHHkA-YqJjmyKfR2A5zFBuu9dgxg",
+authDomain: "love-distance-32c53.firebaseapp.com",
+projectId: "love-distance-32c53",
+storageBucket: "love-distance-32c53.firebasestorage.app",
+messagingSenderId: "908496005781",
+appId: "1:908496005781:web:ada9f92c7680f8536b499c",
+measurementId: "G-1FZH9QELN5"
 };
 const configured = !Object.values(firebaseConfig).some(v=>String(v).startsWith("PASTE_"));
-let db, storage, roomId="", roomUnsub=[], myName=localStorage.getItem("ld_name")||"", recorder, chunks=[];
+
+let db, storage, roomId="", roomUnsub=[], myName=localStorage.getItem("ld_name")||"";
+let myUid=localStorage.getItem("ld_uid"); if(!myUid){myUid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ld_uid",myUid)}
 const $=id=>document.getElementById(id);
-function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
+const rand=()=>Math.random().toString(36).slice(2,8);
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").style.display="none",3000)}
 function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===p));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.page===p))}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
-if(configured){const app=initializeApp(firebaseConfig);db=getFirestore(app);storage=getStorage(app)}
+if(configured){const app=initializeApp(firebaseConfig);db=getFirestore(app);storage=getStorage(app);storage.maxUploadRetryTime=30000;storage.maxOperationRetryTime=30000}
 function roomRef(){return doc(db,"rooms",roomId)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function ensureConfigured(){if(!configured){toast("Сначала подключите Firebase по инструкции в README.");return false}return true}
+const errText=e=>e?.code||e?.message||"неизвестная ошибка";
+
+/* ---------- комната ---------- */
 async function create(){if(!await ensureConfigured())return;myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);roomId=Math.random().toString(36).slice(2,8).toUpperCase();await setDoc(roomRef(),{createdAt:serverTimestamp(),members:[myName],meetDate:"",lastHug:null});await enterRoom()}
-async function join(){if(!await ensureConfigured())return;roomId=$("roomCode").value.trim().toUpperCase();if(!roomId)return toast("Введите код комнаты");const s=await getDoc(roomRef());if(!s.exists())return toast("Комната с таким кодом не найдена");myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);await updateDoc(roomRef(),{members:[...(s.data().members||[]),myName]});await enterRoom()}
-async function enterRoom(){localStorage.setItem("ld_room",roomId);$("pairControls").classList.add("hidden");$("connectedBox").classList.remove("hidden");$("shareCode").textContent=roomId;$("pairStatus").textContent="Комната подключена. Поделитесь кодом со своим человеком.";listenRoom();listenCollection("letters","lettersList",d=>`<div class="item"><span class="tag">${esc(d.from||"Кто-то")}</span> <b>${esc(d.title||"Письмо")}</b><p class="letter">${esc(d.text||"")}</p></div>`);listenCollection("memories","memoriesList",d=>`<div class="item"><b>${esc(d.title||"Момент")}</b><p>${esc(d.text||"")}</p><span class="muted">${esc(d.from||"")}</span></div>`);listenCollection("voices","voicesList",d=>`<div class="item"><b>🎙️ ${esc(d.from||"Голосовое")}</b><audio controls src="${d.url}"></audio></div>`)}
-function listenRoom(){
-  roomUnsub.forEach(f=>f());
-  roomUnsub=[];
-  roomUnsub.push(onSnapshot(roomRef(),s=>{
-    if(!s.exists())return;
-    const d=s.data();
+async function join(){if(!await ensureConfigured())return;roomId=$("roomCode").value.trim().toUpperCase();if(!roomId)return toast("Введите код комнаты");const s=await getDoc(roomRef());if(!s.exists())return toast("Комната с таким кодом не найдена");myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);const m=s.data().members||[];await updateDoc(roomRef(),{members:m.includes(myName)?m:[...m,myName]});await enterRoom()}
 
-    $("membersList").innerHTML=(d.members||[])
-      .map(name=>`<div class="item">♡ ${esc(name)}</div>`)
-      .join("");
-
-    $("meetDate").value=d.meetDate||"";
-    updateCountdown(d.meetDate);
-
-    if(d.lastHug){
-      $("hugInfo").textContent=(d.lastHug.from||"Ваш человек")+" отправил(а) вам объятие 💗";
-      $("hugPulse").textContent="💗";
-    }
-
-    $("welcome").textContent="Привет, "+myName+" ♡";
-  }));
+async function enterRoom(){
+localStorage.setItem("ld_room",roomId);
+$("pairControls").classList.add("hidden");$("connectedBox").classList.remove("hidden");$("shareCode").textContent=roomId;
+$("pairStatus").textContent="Комната подключена. Поделитесь кодом со своим человеком.";
+listenRoom();
+listenCollection("letters","lettersList",d=>`<div class="item"><span class="tag">${esc(d.from||"Кто-то")}</span> <b>${esc(d.title||"Письмо")}</b><p class="letter">${esc(d.text||"")}</p></div>`);
+listenCollection("memories","memoriesList",(d,id)=>{
+const photos=(d.photos||[]).filter(p=>p&&p.url);
+const paths=photos.map(p=>p.path).filter(Boolean);
+return `<div class="item"><b>${esc(d.title||"Момент")}</b>
+${photos.length?`<div class="photos">${photos.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(p.url)}"></a>`).join("")}</div>`:""}
+${d.text?`<p>${esc(d.text)}</p>`:""}
+<div class="row"><span class="muted">${esc(d.from||"")}</span><button class="ghost danger fit" data-del="memories" data-id="${esc(id)}" data-paths="${esc(JSON.stringify(paths))}">Удалить</button></div></div>`});
+listenCollection("voices","voicesList",(d,id)=>`<div class="item"><div class="row"><b>🎙️ ${esc(d.from||"Голосовое")}</b><button class="ghost danger fit" data-del="voices" data-id="${esc(id)}" data-paths="${esc(JSON.stringify(d.path?[d.path]:[]))}">Удалить</button></div><audio controls preload="metadata" style="width:100%" src="${esc(d.url||d.data||"")}"></audio></div>`);
+listenCollection("blitz","blitzList",(d,id)=>{
+const answers=d.answers||[];
+return `<div class="item"><span class="tag">${esc(d.from||"Кто-то")}</span> ${answers.length?"":'<span class="tag wait">ждёт ответа</span>'}
+<p class="letter">${esc(d.text||"")}</p>
+${answers.map(a=>`<div class="answer"><b>${esc(a.from||"")}</b><p>${esc(a.text||"")}</p></div>`).join("")}
+<div class="row"><input data-draft="ans_${esc(id)}" data-ans="${esc(id)}" placeholder="Твой ответ…" maxlength="500"><button class="secondary fit" data-reply="${esc(id)}">Ответить</button></div>
+${d.uid===myUid?`<button class="ghost danger" data-del="blitz" data-id="${esc(id)}" data-paths="[]">Удалить вопрос</button>`:""}</div>`},
+{notify:ch=>{
+if(ch.doc.metadata.hasPendingWrites)return;
+const d=ch.doc.data();
+if(ch.type==="added"&&d.uid!==myUid)toast("Новый вопрос в «Блице» ⚡");
+if(ch.type==="modified"){const a=(d.answers||[]).slice(-1)[0];if(a&&a.uid!==myUid)toast("Новый ответ в «Блице» 💗")}
+}});
 }
-function listenCollection(name,target,render){roomUnsub.push(onSnapshot(query(collection(db,"rooms",roomId,name),orderBy("createdAt","desc")),snap=>{$(target).innerHTML=snap.empty?"Пока здесь пусто.":snap.docs.map(x=>render(x.data())).join("")}))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function listenRoom(){
+roomUnsub.forEach(f=>f());roomUnsub=[];
+roomUnsub.push(onSnapshot(roomRef(),s=>{
+if(!s.exists())return;
+const d=s.data();
+$("membersList").innerHTML=(d.members||[]).map(name=>`<div class="item">♡ ${esc(name)}</div>`).join("");
+if(document.activeElement!==$("meetDate"))$("meetDate").value=d.meetDate||"";
+updateCountdown(d.meetDate);
+handleHug(d.lastHug);
+$("welcome").textContent="Привет, "+myName+" ♡";
+},err=>toast("Комната: "+errText(err))));
+}
+
+function listenCollection(name,target,render,opts={}){
+let first=true;
+roomUnsub.push(onSnapshot(query(collection(db,"rooms",roomId,name),orderBy("createdAt","desc")),snap=>{
+const box=$(target);
+// сохраняем то, что человек уже печатает, чтобы обновление не стирало ввод
+const drafts={};let focusKey=null;
+box.querySelectorAll("[data-draft]").forEach(el=>{drafts[el.dataset.draft]=el.value;if(el===document.activeElement)focusKey=el.dataset.draft});
+box.innerHTML=snap.empty?"Пока здесь пусто.":snap.docs.map(x=>render(x.data(),x.id)).join("");
+box.querySelectorAll("[data-draft]").forEach(el=>{if(drafts[el.dataset.draft]!=null)el.value=drafts[el.dataset.draft];if(el.dataset.draft===focusKey)el.focus()});
+if(!first&&opts.notify)snap.docChanges().forEach(opts.notify);
+first=false;
+},err=>{$(target).textContent="Не удалось загрузить ("+errText(err)+"). Проверьте правила Firestore."}));
+}
+
+/* ---------- удаление (воспоминания, голосовые, вопросы) ---------- */
+async function deleteItem(kind,id,paths){
+if(!confirm(kind==="memories"?"Удалить воспоминание вместе с фото?":"Удалить безвозвратно?"))return;
+try{
+await deleteDoc(doc(db,"rooms",roomId,kind,id));
+await Promise.all(paths.map(p=>deleteObject(ref(storage,p)).catch(()=>{})));
+toast("Удалено")
+}catch(e){toast("Не удалось удалить: "+errText(e))}
+}
+document.addEventListener("click",e=>{
+const del=e.target.closest("[data-del]");
+if(del){let paths=[];try{paths=JSON.parse(del.dataset.paths||"[]")}catch{}deleteItem(del.dataset.del,del.dataset.id,paths);return}
+const rep=e.target.closest("[data-reply]");
+if(rep)sendAnswer(rep.dataset.reply);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("[data-ans]"))sendAnswer(e.target.dataset.ans)});
+
+/* ---------- письма ---------- */
 $("createRoom").onclick=create;$("joinToggle").onclick=()=>$("joinBox").classList.toggle("hidden");$("joinRoom").onclick=join;
-$("copyCode").onclick=async()=>{await navigator.clipboard.writeText(roomId);toast("Код скопирован")};
-$("sendLetter").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("letterText").value.trim();if(!text)return toast("Напишите письмо");await addDoc(collection(db,"rooms",roomId,"letters"),{title:$("letterTitle").value.trim()||"Для тебя",text,from:myName,createdAt:serverTimestamp()});$("letterText").value="";$("letterTitle").value="";toast("Письмо отправлено 💌")};
-$("addMemory").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("memoryText").value.trim();if(!text)return toast("Добавьте описание");await addDoc(collection(db,"rooms",roomId,"memories"),{title:$("memoryTitle").value.trim()||"Наш момент",text,from:myName,createdAt:serverTimestamp()});$("memoryText").value="";$("memoryTitle").value="";toast("Сохранено в вашей истории")};
-$("saveDate").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");await updateDoc(roomRef(),{meetDate:$("meetDate").value});updateCountdown($("meetDate").value);toast("Дата встречи сохранена")};
+$("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);toast("Код скопирован")}catch{toast("Код: "+roomId)}};
+$("sendLetter").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("letterText").value.trim();if(!text)return toast("Напишите письмо");try{await addDoc(collection(db,"rooms",roomId,"letters"),{title:$("letterTitle").value.trim()||"Для тебя",text,from:myName,uid:myUid,createdAt:serverTimestamp()});$("letterText").value="";$("letterTitle").value="";toast("Письмо отправлено 💌")}catch(e){toast("Не удалось отправить: "+errText(e))}};
+
+/* ---------- воспоминания с фото ---------- */
+let pendingPhotos=[];
+function renderPreview(){
+const box=$("photoPreview");box.innerHTML="";
+pendingPhotos.forEach((f,i)=>{const t=document.createElement("div");t.className="thumb";const im=document.createElement("img");im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Убрать фото");x.onclick=()=>{pendingPhotos.splice(i,1);renderPreview()};t.append(im,x);box.append(t)});
+}
+$("pickPhotos").onclick=()=>$("memoryPhotos").click();
+$("memoryPhotos").onchange=e=>{
+const files=[...e.target.files].filter(f=>f.type.startsWith("image/")||/\.(heic|heif)$/i.test(f.name));
+pendingPhotos=[...pendingPhotos,...files].slice(0,6);
+if(pendingPhotos.length>=6&&files.length)toast("Максимум 6 фото");
+e.target.value="";renderPreview();
+};
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("image-decode"))};i.src=u})}
+async function compress(file){
+const img=await loadImg(file);const max=1600;
+const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("compress")),"image/jpeg",.82));
+}
+$("addMemory").onclick=async()=>{
+if(!roomId)return toast("Сначала создайте комнату");
+const text=$("memoryText").value.trim(),title=$("memoryTitle").value.trim();
+if(!text&&!pendingPhotos.length)return toast("Добавьте описание или фото");
+const btn=$("addMemory");btn.disabled=true;$("pickPhotos").disabled=true;
+const uploaded=[];
+try{
+for(let i=0;i<pendingPhotos.length;i++){
+$("memoryStatus").textContent=`Загружаю фото ${i+1} из ${pendingPhotos.length}…`;
+const blob=await compress(pendingPhotos[i]);
+const path=`rooms/${roomId}/memories/${Date.now()}_${rand()}.jpg`;
+const r=ref(storage,path);
+await uploadBytes(r,blob,{contentType:"image/jpeg"});
+uploaded.push({url:await getDownloadURL(r),path});
+}
+await addDoc(collection(db,"rooms",roomId,"memories"),{title:title||"Наш момент",text,photos:uploaded,from:myName,uid:myUid,createdAt:serverTimestamp()});
+$("memoryText").value="";$("memoryTitle").value="";pendingPhotos=[];renderPreview();
+$("memoryStatus").textContent="До 6 фотографий. Они сжимаются перед загрузкой.";
+toast("Сохранено в вашей истории")
+}catch(e){
+uploaded.forEach(p=>deleteObject(ref(storage,p.path)).catch(()=>{}));
+$("memoryStatus").textContent="Не удалось сохранить: "+errText(e);
+toast("Не удалось сохранить: "+errText(e))
+}finally{btn.disabled=false;$("pickPhotos").disabled=false}
+};
+
+/* ---------- встреча ---------- */
+$("saveDate").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");try{await updateDoc(roomRef(),{meetDate:$("meetDate").value});updateCountdown($("meetDate").value);toast("Дата встречи сохранена")}catch(e){toast("Не удалось сохранить: "+errText(e))}};
 function updateCountdown(v){if(!v){$("countdown").innerHTML="—<small>Установите дату встречи</small>";return}const ms=new Date(v).getTime()-Date.now();if(ms<=0){$("countdown").innerHTML="Уже рядом ♡<small>Пусть встреча будет прекрасной</small>";return}const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);$("countdown").innerHTML=`${d} дн. ${h} ч. ${m} мин.<small>До вашей встречи</small>`}
-$("sendHug").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");await updateDoc(roomRef(),{lastHug:{from:myName,at:Date.now()}});$("hugPulse").textContent="💗";$("hugInfo").textContent="Объятие отправлено. Надеюсь, оно дошло ♡";toast("Объятие отправлено 🫶")};
-$("recordVoice").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");if(!navigator.mediaDevices?.getUserMedia)return toast("Запись недоступна в этом браузере");try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});const path=ref(storage,`rooms/${roomId}/voice/${Date.now()}_${Math.random().toString(36).slice(2)}.webm`);await uploadBytes(path,blob);const url=await getDownloadURL(path);await addDoc(collection(db,"rooms",roomId,"voices"),{from:myName,url,createdAt:serverTimestamp()});$("recordStatus").textContent="Голосовое сохранено ♡";toast("Голосовое отправлено")};recorder.start();$("recordVoice").disabled=true;$("stopVoice").disabled=false;$("recordStatus").textContent="Идёт запись…"}catch(e){toast("Не удалось получить доступ к микрофону")}};
-$("stopVoice").onclick=()=>{if(recorder?.state==="recording"){recorder.stop();$("recordVoice").disabled=false;$("stopVoice").disabled=true}};
+
+/* ---------- объятия ---------- */
+let lastHugData=null,shownHugAt=0,notifiedHugAt=0;
+let openHugFlag=new URLSearchParams(location.search).has("hug");
+const hugIsMine=h=>h.uid?h.uid===myUid:h.from===myName;
+const seenHug=()=>Number(localStorage.getItem("ld_seenhug")||0);
+
+function showHugOverlay(h){
+shownHugAt=h.at||0;
+$("hugFrom").textContent=(h.from||"Твой человек")+" обнимает тебя";
+$("hugOverlay").classList.add("show");
+if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
+}
+function closeHug(){
+$("hugOverlay").classList.remove("show");
+if(shownHugAt)localStorage.setItem("ld_seenhug",String(Math.max(seenHug(),shownHugAt)));
+}
+async function sendHug(){
+await updateDoc(roomRef(),{lastHug:{from:myName,uid:myUid,at:Date.now()}});
+}
+async function systemNotify(title,body){
+try{
+if(!("Notification"in window)||Notification.permission!=="granted")return;
+const reg=await navigator.serviceWorker?.getRegistration();
+if(reg)await reg.showNotification(title,{body,tag:"hug",renotify:true,vibrate:[200,100,200],data:{url:"./?hug=1"},actions:[{action:"hugback",title:"Обнять в ответ 🫶"}]});
+else new Notification(title,{body});
+}catch{}
+}
+function handleHug(h){
+if(!h)return;
+lastHugData=h;
+const mine=hugIsMine(h);
+$("hugInfo").textContent=mine?"Объятие отправлено. Надеюсь, оно дошло ♡":(h.from||"Ваш человек")+" отправил(а) вам объятие 💗";
+$("hugPulse").textContent="💗";
+if(mine)return;
+const fresh=(h.at||0)>seenHug()&&h.at!==shownHugAt;
+if(openHugFlag){openHugFlag=false;history.replaceState(null,"",location.pathname);showHugOverlay(h);return}
+if(fresh){
+showHugOverlay(h);
+if(document.hidden&&notifiedHugAt!==h.at){notifiedHugAt=h.at;systemNotify((h.from||"Ваш человек")+" обнимает вас 🫶","Откройте, чтобы обнять в ответ")}
+}
+}
+$("sendHug").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");try{await sendHug();$("hugPulse").textContent="💗";$("hugInfo").textContent="Объятие отправлено. Надеюсь, оно дошло ♡";toast("Объятие отправлено 🫶")}catch(e){toast("Не удалось отправить: "+errText(e))}};
+$("hugBack").onclick=async()=>{try{await sendHug();closeHug();toast("Ты обнял(а) в ответ 🫶")}catch(e){toast("Не удалось отправить: "+errText(e))}};
+$("hugClose").onclick=closeHug;
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data?.type==="open-hug"&&lastHugData&&!hugIsMine(lastHugData))showHugOverlay(lastHugData)});
+
+/* ---------- голосовые ---------- */
+let recorder,chunks=[],recStream,recTimer,recStartedAt=0;
+const MAX_VOICE_SEC=120;
+function pickMime(){
+if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return"";
+return["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+function stopRecording(){if(recorder&&recorder.state!=="inactive")recorder.stop()}
+
+$("recordVoice").onclick=async()=>{
+if(!roomId)return toast("Сначала создайте комнату");
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast("Запись недоступна в этом браузере");
+try{
+recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+const mime=pickMime();chunks=[];
+recorder=new MediaRecorder(recStream,mime?{mimeType:mime}:undefined);
+recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+recorder.onstop=saveVoice;
+recorder.start(1000);
+recStartedAt=Date.now();
+$("recordVoice").disabled=true;$("stopVoice").disabled=false;
+recTimer=setInterval(()=>{const s=Math.round((Date.now()-recStartedAt)/1000);$("recordStatus").textContent="Идёт запись… "+fmt(s);if(s>=MAX_VOICE_SEC)stopRecording()},500);
+$("recordStatus").textContent="Идёт запись… 0:00";
+}catch(e){toast("Не удалось получить доступ к микрофону")}
+};
+$("stopVoice").onclick=stopRecording;
+
+async function saveVoice(){
+clearInterval(recTimer);
+recStream?.getTracks().forEach(t=>t.stop());
+$("recordVoice").disabled=false;$("stopVoice").disabled=true;
+const duration=Math.round((Date.now()-recStartedAt)/1000);
+const type=(recorder.mimeType||"audio/webm").split(";")[0];
+const blob=new Blob(chunks,{type});
+if(blob.size<500){$("recordStatus").textContent="Запись получилась пустой, попробуйте ещё раз.";return}
+const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+$("recordStatus").textContent="Сохраняю…";
+const data={from:myName,uid:myUid,type,duration,createdAt:serverTimestamp()};
+try{
+const path=`rooms/${roomId}/voice/${Date.now()}_${rand()}.${ext}`;
+const r=ref(storage,path);
+await uploadBytes(r,blob,{contentType:type});
+data.url=await getDownloadURL(r);data.path=path;
+}catch(e){
+// Storage недоступен (не включён / закрыты правила) — сохраняем запись прямо в базе
+if(blob.size<=650000){try{data.data=await blobToDataURL(blob)}catch{}}
+if(!data.data){$("recordStatus").textContent="Не удалось сохранить: "+errText(e);toast("Голосовое не сохранилось: "+errText(e));return}
+}
+try{
+await addDoc(collection(db,"rooms",roomId,"voices"),data);
+$("recordStatus").textContent="Голосовое сохранено ♡";toast("Голосовое отправлено");
+}catch(e){$("recordStatus").textContent="Не удалось сохранить: "+errText(e);toast("Голосовое не сохранилось: "+errText(e))}
+}
+
+/* ---------- блиц ---------- */
+$("sendBlitz").onclick=async()=>{
+if(!roomId)return toast("Сначала создайте комнату");
+const text=$("blitzText").value.trim();if(!text)return toast("Напишите вопрос");
+try{await addDoc(collection(db,"rooms",roomId,"blitz"),{text,from:myName,uid:myUid,answers:[],createdAt:serverTimestamp()});$("blitzText").value="";toast("Вопрос отправлен ⚡")}catch(e){toast("Не удалось отправить: "+errText(e))}
+};
+async function sendAnswer(id){
+const input=document.querySelector(`[data-ans="${CSS.escape(id)}"]`);
+const text=(input?.value||"").trim();if(!text)return toast("Напишите ответ");
+try{await updateDoc(doc(db,"rooms",roomId,"blitz",id),{answers:arrayUnion({text,from:myName,uid:myUid,at:Date.now()})});if(input)input.value="";toast("Ответ отправлен 💗")}catch(e){toast("Не удалось ответить: "+errText(e))}
+}
+
+/* ---------- настройки ---------- */
 $("saveName").onclick=()=>{myName=$("settingsName").value.trim()||"Я";localStorage.setItem("ld_name",myName);toast("Имя сохранено")};
-$("enableNotifications").onclick=async()=>{if(!("Notification"in window))return $("notifyStatus").textContent="Этот браузер не поддерживает уведомления";const p=await Notification.requestPermission();$("notifyStatus").textContent=p==="granted"?"Разрешение получено. Для настоящих push нужен дополнительный сервис.":"Уведомления не разрешены."};
+$("enableNotifications").onclick=async()=>{
+if(!("Notification"in window))return $("notifyStatus").textContent="Этот браузер не поддерживает уведомления";
+const p=await Notification.requestPermission();
+$("notifyStatus").textContent=p==="granted"?"Разрешение получено. Уведомления об объятиях будут приходить, пока приложение открыто или свёрнуто.":"Уведомления не разрешены.";
+};
 $("leaveRoom").onclick=()=>{roomUnsub.forEach(f=>f());roomUnsub=[];localStorage.removeItem("ld_room");roomId="";$("pairControls").classList.remove("hidden");$("connectedBox").classList.add("hidden");toast("Вы вышли из комнаты на этом устройстве")};
+
+/* ---------- игры ---------- */
 const questions=["Какой момент нашего общения ты чаще всего вспоминаешь?","Куда мы отправимся в первую совместную поездку?","Что всегда поднимает тебе настроение?","Какой маленький ритуал мы могли бы завести?","Какое наше воспоминание хочется повторить?","Что тебе особенно нравится в наших разговорах?","Как выглядит идеальный вечер вместе?"];
 $("newQuestion").onclick=()=>$("question").textContent=questions[Math.floor(Math.random()*questions.length)];
 const quizzes=[{q:"Идеальный вечер вместе — это…",a:["Прогулка и разговоры","Фильм и уют","Спонтанное приключение"]},{q:"Куда бы отправились на выходные?",a:["К морю","В уютный город","На природу"]},{q:"Какой сюрприз приятнее?",a:["Письмо от руки","Неожиданный звонок","Маленький подарок"]}];
-function newQuiz(){const x=quizzes[Math.floor(Math.random()*quizzes.length)];$("quizQuestion").textContent=x.q;$("quizOptions").innerHTML=x.a.map(a=>`<button class="secondary" style="margin:3px" data-answer="${esc(a)}">${esc(a)}</button>`).join("");document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{$("quizResult").textContent="Твой ответ: "+b.dataset.answer+". Спроси своего человека, что выбрал(а) он/она!";$("quizOptions").querySelectorAll("button").forEach(x=>x.disabled=true)})}
+function newQuiz(){const x=quizzes[Math.floor(Math.random()*quizzes.length)];$("quizQuestion").textContent=x.q;$("quizResult").textContent="";$("quizOptions").innerHTML=x.a.map(a=>`<button class="secondary" style="margin:3px" data-answer="${esc(a)}">${esc(a)}</button>`).join("");document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{$("quizResult").textContent="Твой ответ: "+b.dataset.answer+". Спроси своего человека, что выбрал(а) он/она!";$("quizOptions").querySelectorAll("button").forEach(x=>x.disabled=true)})}
 $("newQuiz").onclick=newQuiz;newQuiz();
-const saved=localStorage.getItem("ld_room");if(saved&&configured){roomId=saved;myName=myName||"Я";getDoc(roomRef()).then(s=>{if(s.exists())enterRoom();else localStorage.removeItem("ld_room")}).catch(()=>{})}
+
+/* ---------- старт ---------- */
+const saved=localStorage.getItem("ld_room");
+if(saved&&configured){roomId=saved;myName=myName||"Я";getDoc(roomRef()).then(s=>{if(s.exists())enterRoom();else localStorage.removeItem("ld_room")}).catch(()=>{})}
 $("settingsName").value=myName;$("yourName").value=myName;
-if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>
