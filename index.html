@@ -37,6 +37,12 @@ button.danger{color:#b23a5c}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.big{width:72px;height:72px;font-size:28px}
 #hugAvatar .avatar.big{width:96px;height:96px;font-size:40px}
+.photos img{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:85;background:rgba(40,20,30,.95);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+#lightbox button{position:absolute;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:44px;height:44px;padding:0;font-size:22px;line-height:44px}
+#lbClose{top:calc(12px + env(safe-area-inset-top));right:12px}#lbPrev{left:10px;top:50%;margin-top:-22px}#lbNext{right:10px;top:50%;margin-top:-22px}
+#lbCount{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:13px}
 .person{display:flex;align-items:center;gap:10px}
 .count-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f7e7ed}.count-row:last-child{border:0}.count-row>div{flex:1}
 .pill{background:#fff0f5;border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-weight:650;color:#a04e73;font-size:15px;font-variant-numeric:tabular-nums}
@@ -58,6 +64,8 @@ button.danger{color:#b23a5c}
 </head>
 <body>
 <div id="toast"></div>
+
+<div id="lightbox" class="hidden" role="dialog" aria-label="Просмотр фото"><img id="lbImg" alt=""><button id="lbClose" aria-label="Закрыть">×</button><button id="lbPrev" aria-label="Назад">‹</button><button id="lbNext" aria-label="Вперёд">›</button><div id="lbCount"></div></div>
 
 <div id="hugOverlay" role="dialog" aria-live="assertive" aria-label="Объятие">
 <div id="hugAvatar"></div>
@@ -183,7 +191,7 @@ listenCollection("memories","memoriesList",(d,id)=>{
 const photos=(d.photos||[]).filter(p=>p&&p.url);
 const paths=photos.map(p=>p.path).filter(Boolean);
 return `<div class="item"><b>${esc(d.title||"Момент")}</b>
-${photos.length?`<div class="photos">${photos.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(p.url)}"></a>`).join("")}</div>`:""}
+${photos.length?`<div class="photos">${photos.map(p=>`<img loading="lazy" alt="Фото" src="${esc(p.url)}">`).join("")}</div>`:""}
 ${d.text?`<p>${esc(d.text)}</p>`:""}
 <div class="row"><span class="muted">${esc(d.from||"")}</span><button class="ghost danger fit" data-del="memories" data-id="${esc(id)}" data-paths="${esc(JSON.stringify(paths))}">Удалить</button></div></div>`});
 listenCollection("voices","voicesList",(d,id)=>`<div class="item"><div class="row"><b>🎙️ ${esc(d.from||"Голосовое")}</b><button class="ghost danger fit" data-del="voices" data-id="${esc(id)}" data-paths="${esc(JSON.stringify(d.path?[d.path]:[]))}">Удалить</button></div><audio controls preload="metadata" style="width:100%" src="${esc(d.url||d.data||"")}"></audio></div>`);
@@ -249,13 +257,49 @@ if(rep)sendAnswer(rep.dataset.reply);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("[data-ans]"))sendAnswer(e.target.dataset.ans)});
 
+/* ---------- просмотр фото ---------- */
+let lbList=[],lbIdx=0,lbTouchX=0;
+function lbShow(){
+$("lbImg").src=lbList[lbIdx];
+$("lbCount").textContent=lbList.length>1?`${lbIdx+1} / ${lbList.length}`:"";
+$("lbPrev").classList.toggle("hidden",lbList.length<2);
+$("lbNext").classList.toggle("hidden",lbList.length<2);
+}
+function lbOpen(list,i){lbList=list;lbIdx=i;lbShow();$("lightbox").classList.remove("hidden")}
+function lbStep(d){if(lbList.length<2)return;lbIdx=(lbIdx+d+lbList.length)%lbList.length;lbShow()}
+function lbClose(){$("lightbox").classList.add("hidden");$("lbImg").removeAttribute("src")}
+document.addEventListener("click",e=>{
+const im=e.target.closest(".photos img");if(!im)return;
+const imgs=[...im.closest(".photos").querySelectorAll("img")];
+lbOpen(imgs.map(x=>x.src),imgs.indexOf(im));
+});
+$("lbClose").onclick=lbClose;$("lbPrev").onclick=()=>lbStep(-1);$("lbNext").onclick=()=>lbStep(1);
+$("lightbox").onclick=e=>{if(e.target.id==="lightbox")lbClose()};
+document.addEventListener("keydown",e=>{
+if($("lightbox").classList.contains("hidden"))return;
+if(e.key==="Escape")lbClose();if(e.key==="ArrowLeft")lbStep(-1);if(e.key==="ArrowRight")lbStep(1);
+});
+$("lightbox").addEventListener("touchstart",e=>{lbTouchX=e.touches[0].clientX},{passive:true});
+$("lightbox").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-lbTouchX;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)});
+
 /* ---------- письма ---------- */
 $("createRoom").onclick=create;$("joinToggle").onclick=()=>$("joinBox").classList.toggle("hidden");$("joinRoom").onclick=join;
 $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);toast("Код скопирован")}catch{toast("Код: "+roomId)}};
 $("sendLetter").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("letterText").value.trim();if(!text)return toast("Напишите письмо");try{await addDoc(collection(db,"rooms",roomId,"letters"),{title:$("letterTitle").value.trim()||"Для тебя",text,from:myName,uid:myUid,createdAt:serverTimestamp()});$("letterText").value="";$("letterTitle").value="";toast("Письмо отправлено 💌")}catch(e){toast("Не удалось отправить: "+errText(e))}};
 
 /* ---------- воспоминания с фото ---------- */
-let pendingPhotos=[];
+let pendingPhotos=[],storageDown=false;
+async function compressInline(file,maxLen){
+const img=await loadImg(file);
+for(const [max,q] of [[1280,.72],[1024,.65],[800,.6],[640,.55],[480,.5]]){
+const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const url=c.toDataURL("image/jpeg",q);
+if(url.length<=maxLen)return url;
+}
+throw new Error("photo-too-big");
+}
 function renderPreview(){
 const box=$("photoPreview");box.innerHTML="";
 pendingPhotos.forEach((f,i)=>{const t=document.createElement("div");t.className="thumb";const im=document.createElement("img");im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","Убрать фото");x.onclick=()=>{pendingPhotos.splice(i,1);renderPreview()};t.append(im,x);box.append(t)});
@@ -282,20 +326,29 @@ if(!text&&!pendingPhotos.length)return toast("Добавьте описание 
 const btn=$("addMemory");btn.disabled=true;$("pickPhotos").disabled=true;
 const uploaded=[];
 try{
+const inlineMax=Math.floor(800000/Math.max(1,pendingPhotos.length));
 for(let i=0;i<pendingPhotos.length;i++){
 $("memoryStatus").textContent=`Загружаю фото ${i+1} из ${pendingPhotos.length}…`;
+let item=null;
+if(!storageDown){
+try{
 const blob=await compress(pendingPhotos[i]);
 const path=`rooms/${roomId}/memories/${Date.now()}_${rand()}.jpg`;
 const r=ref(storage,path);
 await uploadBytes(r,blob,{contentType:"image/jpeg"});
-uploaded.push({url:await getDownloadURL(r),path});
+item={url:await getDownloadURL(r),path};
+}catch(e){storageDown=true}
+}
+// Storage недоступен (не включён, закрыты правила или нужен платный тариф) — кладём фото прямо в базу
+if(!item)item={url:await compressInline(pendingPhotos[i],inlineMax),path:""};
+uploaded.push(item);
 }
 await addDoc(collection(db,"rooms",roomId,"memories"),{title:title||"Наш момент",text,photos:uploaded,from:myName,uid:myUid,createdAt:serverTimestamp()});
 $("memoryText").value="";$("memoryTitle").value="";pendingPhotos=[];renderPreview();
 $("memoryStatus").textContent="До 6 фотографий. Они сжимаются перед загрузкой.";
 toast("Сохранено в вашей истории")
 }catch(e){
-uploaded.forEach(p=>deleteObject(ref(storage,p.path)).catch(()=>{}));
+uploaded.filter(p=>p.path).forEach(p=>deleteObject(ref(storage,p.path)).catch(()=>{}));
 $("memoryStatus").textContent="Не удалось сохранить: "+errText(e);
 toast("Не удалось сохранить: "+errText(e))
 }finally{btn.disabled=false;$("pickPhotos").disabled=false}
