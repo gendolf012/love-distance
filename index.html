@@ -32,6 +32,15 @@ footer{text-align:center;color:#b28a9c;font-size:11px;padding:20px}
 #photoPreview .thumb button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;padding:0;border-radius:50%;background:#8e4d6c;font-size:13px;line-height:22px}
 button.danger{color:#b23a5c}
 
+/* аватарки и счётчики */
+.avatar{width:44px;height:44px;border-radius:50%;background:#ffd9e7;color:#a04e73;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden;flex:0 0 auto;border:2px solid #fff;box-shadow:0 2px 8px #d98eaa30}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.big{width:72px;height:72px;font-size:28px}
+#hugAvatar .avatar.big{width:96px;height:96px;font-size:40px}
+.person{display:flex;align-items:center;gap:10px}
+.count-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f7e7ed}.count-row:last-child{border:0}.count-row>div{flex:1}
+.pill{background:#fff0f5;border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-weight:650;color:#a04e73;font-size:15px;font-variant-numeric:tabular-nums}
+
 /* блиц */
 .answer{margin:8px 0 0 14px;padding:9px 12px;border-left:3px solid #e99bb7;background:#fff9fc;border-radius:0 12px 12px 0}
 .answer b{font-size:13px;color:#a45a78}.answer p{margin:3px 0 0;white-space:pre-wrap}
@@ -51,6 +60,7 @@ button.danger{color:#b23a5c}
 <div id="toast"></div>
 
 <div id="hugOverlay" role="dialog" aria-live="assertive" aria-label="Объятие">
+<div id="hugAvatar"></div>
 <div class="hugBig">🫶</div>
 <h2 id="hugFrom">Тебя обнимают</h2>
 <p>Тёплое объятие через расстояние</p>
@@ -66,6 +76,9 @@ button.danger{color:#b23a5c}
 <div id="connectedBox" class="hidden"><p class="muted">Участники комнаты:</p>
 <div id="membersList">Загрузка...</div><span class="tag">Вы вместе в одной комнате</span><p class="muted">Код для второго человека: <b id="shareCode"></b></p><button class="secondary" id="copyCode">Скопировать код</button></div>
 </div>
+<div class="card"><h2>Между нами</h2>
+<div class="row"><button id="btnLove">❤️ Люблю тебя</button><button class="secondary" id="btnMiss">🥺 Скучаю</button></div>
+<div id="counters" style="margin-top:8px"></div></div>
 <div class="card"><h2>До вашей встречи</h2><div class="count" id="countdown">—<small>Установите дату встречи</small></div><div class="row"><input type="datetime-local" id="meetDate"><button id="saveDate">Сохранить</button></div></div>
 <div class="grid">
 <button class="tile" data-go="letters">💌<b>Секретные письма</b><span>Оставляйте слова друг другу</span></button>
@@ -115,7 +128,10 @@ button.danger{color:#b23a5c}
 </section>
 
 <section id="settings" class="page">
-<div class="card"><h2>Настройки комнаты</h2><label class="muted">Ваше имя</label><input id="settingsName" placeholder="Имя"><button id="saveName">Сохранить имя</button><hr style="border:0;border-top:1px solid #f4dce6;margin:18px 0"><h3>Уведомления</h3><p class="muted">Уведомление об объятии приходит, пока приложение открыто или свёрнуто. Нажатие на него открывает объятие на весь экран с кнопкой «Обнять в ответ». Если приложение полностью закрыто, для уведомлений нужен push-сервис (FCM).</p><button class="secondary" id="enableNotifications">Разрешить уведомления</button><p class="muted" id="notifyStatus"></p><button class="ghost" id="leaveRoom">Выйти из комнаты на этом устройстве</button></div>
+<div class="card"><h2>Настройки комнаты</h2>
+<div class="person" style="margin-bottom:12px"><span id="myAvatar"></span><div class="row"><button class="secondary" id="pickAvatar" type="button">Выбрать фото</button><button class="ghost" id="clearAvatar" type="button">Убрать</button></div></div>
+<input id="avatarFile" type="file" accept="image/*" class="hidden">
+<label class="muted">Ваше имя</label><input id="settingsName" placeholder="Имя"><button id="saveName">Сохранить имя</button><hr style="border:0;border-top:1px solid #f4dce6;margin:18px 0"><h3>Уведомления</h3><p class="muted">Уведомление об объятии приходит, пока приложение открыто или свёрнуто. Нажатие на него открывает объятие на весь экран с кнопкой «Обнять в ответ». Если приложение полностью закрыто, для уведомлений нужен push-сервис (FCM).</p><button class="secondary" id="enableNotifications">Разрешить уведомления</button><p class="muted" id="notifyStatus"></p><button class="ghost" id="leaveRoom">Выйти из комнаты на этом устройстве</button></div>
 </section>
 </main>
 <nav class="tabs">
@@ -125,7 +141,7 @@ button.danger{color:#b23a5c}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp,arrayUnion,increment} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
 
 const firebaseConfig = {
@@ -187,11 +203,14 @@ if(ch.type==="modified"){const a=(d.answers||[]).slice(-1)[0];if(a&&a.uid!==myUi
 }
 
 function listenRoom(){
-roomUnsub.forEach(f=>f());roomUnsub=[];
+roomUnsub.forEach(f=>f());roomUnsub=[];prevCounters=null;
 roomUnsub.push(onSnapshot(roomRef(),s=>{
 if(!s.exists())return;
 const d=s.data();
-$("membersList").innerHTML=(d.members||[]).map(name=>`<div class="item">♡ ${esc(name)}</div>`).join("");
+profiles=d.profiles||{};roomMembers=d.members||[];
+renderMembers(roomMembers);
+renderCounters(d.counters||{},s.metadata.hasPendingWrites);
+ensureProfile();
 if(document.activeElement!==$("meetDate"))$("meetDate").value=d.meetDate||"";
 updateCountdown(d.meetDate);
 handleHug(d.lastHug);
@@ -287,23 +306,26 @@ $("saveDate").onclick=async()=>{if(!roomId)return toast("Сначала созд
 function updateCountdown(v){if(!v){$("countdown").innerHTML="—<small>Установите дату встречи</small>";return}const ms=new Date(v).getTime()-Date.now();if(ms<=0){$("countdown").innerHTML="Уже рядом ♡<small>Пусть встреча будет прекрасной</small>";return}const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);$("countdown").innerHTML=`${d} дн. ${h} ч. ${m} мин.<small>До вашей встречи</small>`}
 
 /* ---------- объятия ---------- */
-let lastHugData=null,shownHugAt=0,notifiedHugAt=0;
+let lastHugData=null,shownHugId="",notifiedHugId="";
 let openHugFlag=new URLSearchParams(location.search).has("hug");
-const hugIsMine=h=>h.uid?h.uid===myUid:h.from===myName;
-const seenHug=()=>Number(localStorage.getItem("ld_seenhug")||0);
+const hugIsMine=h=>!!h.uid&&h.uid===myUid;
+const hugId=h=>h.id||((h.from||"")+"_"+(h.at||0));
+const seenKey=()=>"ld_seenhug_"+roomId;
+const seenHug=()=>localStorage.getItem(seenKey());
 
 function showHugOverlay(h){
-shownHugAt=h.at||0;
+shownHugId=hugId(h);
+const hp=profiles[h.uid];$("hugAvatar").innerHTML=hp&&hp.avatar?avatarHTML(hp,"big"):"";
 $("hugFrom").textContent=(h.from||"Твой человек")+" обнимает тебя";
 $("hugOverlay").classList.add("show");
 if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
 }
 function closeHug(){
 $("hugOverlay").classList.remove("show");
-if(shownHugAt)localStorage.setItem("ld_seenhug",String(Math.max(seenHug(),shownHugAt)));
+if(shownHugId)localStorage.setItem(seenKey(),shownHugId);
 }
 async function sendHug(){
-await updateDoc(roomRef(),{lastHug:{from:myName,uid:myUid,at:Date.now()}});
+await updateDoc(roomRef(),{lastHug:{id:Date.now().toString(36)+rand(),from:myName,uid:myUid,at:Date.now()}});
 }
 async function systemNotify(title,body){
 try{
@@ -314,17 +336,20 @@ else new Notification(title,{body});
 }catch{}
 }
 function handleHug(h){
+// первый вход в комнату на этом устройстве: старое объятие не показываем
+if(seenHug()===null)localStorage.setItem(seenKey(),h?hugId(h):"-");
 if(!h)return;
 lastHugData=h;
 const mine=hugIsMine(h);
 $("hugInfo").textContent=mine?"Объятие отправлено. Надеюсь, оно дошло ♡":(h.from||"Ваш человек")+" отправил(а) вам объятие 💗";
 $("hugPulse").textContent="💗";
 if(mine)return;
-const fresh=(h.at||0)>seenHug()&&h.at!==shownHugAt;
+const id=hugId(h);
+const fresh=id!==seenHug()&&id!==shownHugId;
 if(openHugFlag){openHugFlag=false;history.replaceState(null,"",location.pathname);showHugOverlay(h);return}
 if(fresh){
 showHugOverlay(h);
-if(document.hidden&&notifiedHugAt!==h.at){notifiedHugAt=h.at;systemNotify((h.from||"Ваш человек")+" обнимает вас 🫶","Откройте, чтобы обнять в ответ")}
+if(document.hidden&&notifiedHugId!==id){notifiedHugId=id;systemNotify((h.from||"Ваш человек")+" обнимает вас 🫶","Откройте, чтобы обнять в ответ")}
 }
 }
 $("sendHug").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");try{await sendHug();$("hugPulse").textContent="💗";$("hugInfo").textContent="Объятие отправлено. Надеюсь, оно дошло ♡";toast("Объятие отправлено 🫶")}catch(e){toast("Не удалось отправить: "+errText(e))}};
@@ -400,8 +425,107 @@ const text=(input?.value||"").trim();if(!text)return toast("Напишите о�
 try{await updateDoc(doc(db,"rooms",roomId,"blitz",id),{answers:arrayUnion({text,from:myName,uid:myUid,at:Date.now()})});if(input)input.value="";toast("Ответ отправлен 💗")}catch(e){toast("Не удалось ответить: "+errText(e))}
 }
 
+/* ---------- профили, аватарки, «Люблю тебя» / «Скучаю» ---------- */
+let profiles={},roomMembers=[],prevCounters=null;
+function avatarHTML(p,size){
+const cls="avatar"+(size?" "+size:"");
+const n=((p&&p.name)||"?").trim();
+if(p&&p.avatar)return `<span class="${cls}"><img alt="" src="${esc(p.avatar)}"></span>`;
+return `<span class="${cls}">${esc(n.slice(0,1).toUpperCase())}</span>`;
+}
+function ensureProfile(){
+if(!roomId)return;
+const p=profiles[myUid];
+if(!p||p.name!==myName)updateDoc(roomRef(),{[`profiles.${myUid}.name`]:myName}).catch(()=>{});
+}
+function sortedIds(){
+const ids=Object.keys(profiles);
+if(!ids.includes(myUid))ids.push(myUid);
+return ids.sort((a,b)=>a===myUid?-1:b===myUid?1:0);
+}
+function renderMembers(members){
+const ids=sortedIds().filter(i=>i===myUid||profiles[i]);
+const named=new Set(ids.map(i=>i===myUid?myName:profiles[i].name));
+let html=ids.map(i=>{
+const me=i===myUid;
+const p=me?{...(profiles[i]||{}),name:myName}:profiles[i];
+return `<div class="item person">${me?`<span data-myavatar style="cursor:pointer" title="Сменить фото">${avatarHTML(p)}</span>`:avatarHTML(p)}<span>${esc(p.name||"Без имени")}${me?' <span class="muted">(ты)</span>':""}</span></div>`;
+}).join("");
+html+=members.filter(n=>!named.has(n)).map(n=>`<div class="item person">${avatarHTML({name:n})}<span>${esc(n)}</span></div>`).join("");
+$("membersList").innerHTML=html;
+$("myAvatar").innerHTML=avatarHTML({...(profiles[myUid]||{}),name:myName},"big");
+}
+function notifyCounter(uid,kind){
+const name=(profiles[uid]&&profiles[uid].name)||"Твой человек";
+toast(kind==="love"?`${name}: люблю тебя ❤️`:`${name} скучает 🥺`);
+if(navigator.vibrate)navigator.vibrate([80,60,80]);
+}
+function renderCounters(c,pending){
+const ids=sortedIds();
+$("counters").innerHTML=ids.map(i=>{
+const me=i===myUid;
+const p=me?{...(profiles[i]||{}),name:myName}:(profiles[i]||{name:"Твой человек"});
+const k=c[i]||{};
+return `<div class="count-row">${avatarHTML(p)}<div><b>${me?"Ты":esc(p.name||"Твой человек")}</b><div class="muted">${me?"отправил(а) партнёру":"отправил(а) тебе"}</div></div><span class="pill">❤️ ${k.love||0}</span><span class="pill">🥺 ${k.miss||0}</span></div>`;
+}).join("");
+if(prevCounters&&!pending){
+ids.forEach(i=>{
+if(i===myUid)return;
+const a=prevCounters[i]||{},b=c[i]||{};
+if((b.love||0)>(a.love||0))notifyCounter(i,"love");
+else if((b.miss||0)>(a.miss||0))notifyCounter(i,"miss");
+});
+}
+prevCounters=JSON.parse(JSON.stringify(c));
+}
+function bump(kind){
+if(!roomId)return toast("Сначала создайте комнату");
+updateDoc(roomRef(),{[`counters.${myUid}.${kind}`]:increment(1),[`profiles.${myUid}.name`]:myName}).catch(e=>toast("Не получилось отправить: "+errText(e)));
+if(navigator.vibrate)navigator.vibrate(30);
+const b=$(kind==="love"?"btnLove":"btnMiss");
+if(b.animate)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:260});
+}
+$("btnLove").onclick=()=>bump("love");
+$("btnMiss").onclick=()=>bump("miss");
+
+async function makeAvatar(file){
+const img=await loadImg(file);
+const s=Math.min(img.naturalWidth,img.naturalHeight);
+const c=document.createElement("canvas");c.width=c.height=192;
+c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,192,192);
+return c.toDataURL("image/jpeg",.8);
+}
+$("pickAvatar").onclick=()=>$("avatarFile").click();
+document.addEventListener("click",e=>{if(e.target.closest("[data-myavatar]"))$("avatarFile").click()});
+$("avatarFile").onchange=async e=>{
+const f=e.target.files[0];e.target.value="";
+if(!f)return;
+if(!roomId)return toast("Сначала войдите в комнату");
+try{
+const url=await makeAvatar(f);
+await updateDoc(roomRef(),{[`profiles.${myUid}.avatar`]:url,[`profiles.${myUid}.name`]:myName});
+toast("Аватарка обновлена")
+}catch(err){toast("Не удалось поставить аватарку: "+errText(err))}
+};
+$("clearAvatar").onclick=async()=>{
+if(!roomId)return;
+try{await updateDoc(roomRef(),{[`profiles.${myUid}.avatar`]:""});toast("Аватарка убрана")}catch(err){toast("Не удалось: "+errText(err))}
+};
+
 /* ---------- настройки ---------- */
-$("saveName").onclick=()=>{myName=$("settingsName").value.trim()||"Я";localStorage.setItem("ld_name",myName);toast("Имя сохранено")};
+$("saveName").onclick=async()=>{
+const old=myName;
+myName=$("settingsName").value.trim()||"Я";
+localStorage.setItem("ld_name",myName);
+if(roomId){
+try{
+const m=roomMembers.map(n=>n===old?myName:n);
+await updateDoc(roomRef(),{members:m.includes(myName)?m:[...m,myName],[`profiles.${myUid}.name`]:myName});
+}catch(e){toast("Не удалось сохранить имя: "+errText(e));return}
+$("welcome").textContent="Привет, "+myName+" ♡";
+}
+toast("Имя сохранено");
+};
 $("enableNotifications").onclick=async()=>{
 if(!("Notification"in window))return $("notifyStatus").textContent="Этот браузер не поддерживает уведомления";
 const p=await Notification.requestPermission();
