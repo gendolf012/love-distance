@@ -33,7 +33,8 @@ footer{text-align:center;color:#b28a9c;font-size:11px;padding:20px}
  <div class="card hero"><div class="heart">♡</div><div class="eyebrow">даже если мы далеко</div><h2 id="welcome">Здесь начинается ваше «мы»</h2><p class="muted" id="pairStatus">Создайте комнату или присоединитесь по коду.</p><div id="pairControls">
  <input id="yourName" placeholder="Как тебя называть?"><div class="row"><button id="createRoom">Создать нашу комнату</button><button class="secondary" id="joinToggle">Есть код</button></div>
  <div id="joinBox" class="hidden"><input id="roomCode" placeholder="Код комнаты"><button class="secondary" id="joinRoom">Присоединиться</button></div></div>
- <div id="connectedBox" class="hidden"><span class="tag">Вы вместе в одной комнате</span><p class="muted">Код для второго человека: <b id="shareCode"></b></p><button class="secondary" id="copyCode">Скопировать код</button></div>
+ <div id="connectedBox" class="hidden"><p class="muted">Участники комнаты:</p>
+<div id="membersList">Загрузка...</div><span class="tag">Вы вместе в одной комнате</span><p class="muted">Код для второго человека: <b id="shareCode"></b></p><button class="secondary" id="copyCode">Скопировать код</button></div>
  </div>
  <div class="card"><h2>До вашей встречи</h2><div class="count" id="countdown">—<small>Установите дату встречи</small></div><div class="row"><input type="datetime-local" id="meetDate"><button id="saveDate">Сохранить</button></div></div>
  <div class="grid">
@@ -100,7 +101,28 @@ async function ensureConfigured(){if(!configured){toast("Сначала подк
 async function create(){if(!await ensureConfigured())return;myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);roomId=Math.random().toString(36).slice(2,8).toUpperCase();await setDoc(roomRef(),{createdAt:serverTimestamp(),members:[myName],meetDate:"",lastHug:null});await enterRoom()}
 async function join(){if(!await ensureConfigured())return;roomId=$("roomCode").value.trim().toUpperCase();if(!roomId)return toast("Введите код комнаты");const s=await getDoc(roomRef());if(!s.exists())return toast("Комната с таким кодом не найдена");myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);await updateDoc(roomRef(),{members:[...(s.data().members||[]),myName]});await enterRoom()}
 async function enterRoom(){localStorage.setItem("ld_room",roomId);$("pairControls").classList.add("hidden");$("connectedBox").classList.remove("hidden");$("shareCode").textContent=roomId;$("pairStatus").textContent="Комната подключена. Поделитесь кодом со своим человеком.";listenRoom();listenCollection("letters","lettersList",d=>`<div class="item"><span class="tag">${esc(d.from||"Кто-то")}</span> <b>${esc(d.title||"Письмо")}</b><p class="letter">${esc(d.text||"")}</p></div>`);listenCollection("memories","memoriesList",d=>`<div class="item"><b>${esc(d.title||"Момент")}</b><p>${esc(d.text||"")}</p><span class="muted">${esc(d.from||"")}</span></div>`);listenCollection("voices","voicesList",d=>`<div class="item"><b>🎙️ ${esc(d.from||"Голосовое")}</b><audio controls src="${d.url}"></audio></div>`)}
-function listenRoom(){roomUnsub.forEach(f=>f());roomUnsub=[];roomUnsub.push(onSnapshot(roomRef(),s=>{if(!s.exists())return;const d=s.data();$("meetDate").value=d.meetDate||"";updateCountdown(d.meetDate);if(d.lastHug){$("hugInfo").textContent=(d.lastHug.from||"Ваш человек")+" отправил(а) вам объятие 💗";$("hugPulse").textContent="💗"}$("welcome").textContent="Привет, "+myName+" ♡"}))}
+function listenRoom(){
+  roomUnsub.forEach(f=>f());
+  roomUnsub=[];
+  roomUnsub.push(onSnapshot(roomRef(),s=>{
+    if(!s.exists())return;
+    const d=s.data();
+
+    $("membersList").innerHTML=(d.members||[])
+      .map(name=>`<div class="item">♡ ${esc(name)}</div>`)
+      .join("");
+
+    $("meetDate").value=d.meetDate||"";
+    updateCountdown(d.meetDate);
+
+    if(d.lastHug){
+      $("hugInfo").textContent=(d.lastHug.from||"Ваш человек")+" отправил(а) вам объятие 💗";
+      $("hugPulse").textContent="💗";
+    }
+
+    $("welcome").textContent="Привет, "+myName+" ♡";
+  }));
+}
 function listenCollection(name,target,render){roomUnsub.push(onSnapshot(query(collection(db,"rooms",roomId,name),orderBy("createdAt","desc")),snap=>{$(target).innerHTML=snap.empty?"Пока здесь пусто.":snap.docs.map(x=>render(x.data())).join("")}))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("createRoom").onclick=create;$("joinToggle").onclick=()=>$("joinBox").classList.toggle("hidden");$("joinRoom").onclick=join;
