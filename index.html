@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff0f5"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Теплее расстояния — наше пространство</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pink:#e88eae;--deep:#a94e76;--ink:#573d4a;--muted:#987987;--bg:#fff7fa;--card:#fff;--line:#f4dce6;--rose:#ffe4ee}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff7fa,#ffedf4 55%,#fff9fb);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;text-align:center}h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.02em;margin:4px 0;color:#9e5574;font-size:28px}header p{margin:6px 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 100px}.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;padding:17px;margin:12px 0;box-shadow:0 8px 26px #d98eaa12}
+.hero{text-align:center;background:linear-gradient(135deg,#fff,#ffe8f0)}.heart{font-size:35px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b27691}
+h2{font-size:18px;margin:0 0 12px;color:#8f4e6d}h3{font-size:15px;margin:0 0 7px}p{line-height:1.45}.muted{color:var(--muted);font-size:13px}
+input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffafd;color:var(--ink);outline:none;margin:5px 0 10px}textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:14px;padding:11px 15px;background:#e99bb7;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#fff0f5;color:#995875;border:1px solid var(--line)}button.ghost{background:transparent;color:#a35f7b;padding:8px}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{background:#fff4f8;border:1px solid var(--line);border-radius:16px;padding:13px;text-align:left;color:var(--ink)}.tile b{display:block;color:#a65d7b;margin:5px 0}.tile span{font-size:12px;color:var(--muted)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffafcF2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs button{background:transparent;color:#a36a83;padding:7px 4px;font-size:11px;flex:1}.tabs button.active{color:#8e3f63;background:#ffedf4}
+.page{display:none}.page.active{display:block}.count{font:34px Georgia,serif;color:#a04e73}.count small{font:11px -apple-system;color:var(--muted);display:block}
+.item{border-bottom:1px solid #f7e7ed;padding:11px 0}.item:last-child{border:0}.tag{display:inline-block;background:#ffedf4;color:#a45a78;border-radius:20px;padding:4px 9px;font-size:11px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#8e4d6c;color:white;border-radius:20px;padding:10px 15px;z-index:20;display:none;max-width:90%;font-size:13px}
+#hugPulse{font-size:42px;text-align:center;min-height:55px}.hidden{display:none!important}.letter{white-space:pre-wrap;background:#fff6fa;border-radius:14px;padding:13px}
+footer{text-align:center;color:#b28a9c;font-size:11px;padding:20px}
+@media(min-width:650px){main{padding-top:8px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><div class="eyebrow">ваше маленькое общее место</div><h1>Теплее расстояния</h1><p>Два сердца · одно пространство</p></header>
+<main>
+<section id="home" class="page active">
+ <div class="card hero"><div class="heart">♡</div><div class="eyebrow">даже если мы далеко</div><h2 id="welcome">Здесь начинается ваше «мы»</h2><p class="muted" id="pairStatus">Создайте комнату или присоединитесь по коду.</p><div id="pairControls">
+ <input id="yourName" placeholder="Как тебя называть?"><div class="row"><button id="createRoom">Создать нашу комнату</button><button class="secondary" id="joinToggle">Есть код</button></div>
+ <div id="joinBox" class="hidden"><input id="roomCode" placeholder="Код комнаты"><button class="secondary" id="joinRoom">Присоединиться</button></div></div>
+ <div id="connectedBox" class="hidden"><span class="tag">Вы вместе в одной комнате</span><p class="muted">Код для второго человека: <b id="shareCode"></b></p><button class="secondary" id="copyCode">Скопировать код</button></div>
+ </div>
+ <div class="card"><h2>До вашей встречи</h2><div class="count" id="countdown">—<small>Установите дату встречи</small></div><div class="row"><input type="datetime-local" id="meetDate"><button id="saveDate">Сохранить</button></div></div>
+ <div class="grid">
+  <button class="tile" data-go="letters">💌<b>Секретные письма</b><span>Оставляйте слова друг другу</span></button>
+  <button class="tile" data-go="memories">📷<b>Наши воспоминания</b><span>Сохраняйте важные моменты</span></button>
+  <button class="tile" data-go="hug">🫶<b>Объятие</b><span>Отправьте тёплый знак</span></button>
+  <button class="tile" data-go="voice">🎙️<b>Голосовые</b><span>Сохраните голосовое послание</span></button>
+  <button class="tile" data-go="games">🎲<b>Игры для двоих</b><span>Вопросы и мини-викторина</span></button>
+  <button class="tile" data-go="settings">⚙️<b>Настройки</b><span>Имя и уведомления</span></button>
+ </div>
+</section>
+<section id="letters" class="page">
+ <div class="card"><h2>💌 Секретное письмо</h2><p class="muted">Напишите то, что хочется сказать. Письмо увидит только участник вашей комнаты.</p><input id="letterTitle" placeholder="Тема письма"><textarea id="letterText" placeholder="Я хотел(а) тебе сказать..."></textarea><button id="sendLetter">Отправить письмо</button></div>
+ <div class="card"><h2>Письма для вас</h2><div id="lettersList" class="muted">Пока писем нет.</div></div>
+</section>
+<section id="memories" class="page">
+ <div class="card"><h2>📷 Общие воспоминания</h2><input id="memoryTitle" placeholder="Название момента"><textarea id="memoryText" placeholder="Почему мы хотим это запомнить?"></textarea><button id="addMemory">Сохранить воспоминание</button><p class="muted">В этой стартовой версии добавляются текстовые воспоминания. Фото можно прикрепить в следующем обновлении.</p></div>
+ <div class="card"><h2>Наша история</h2><div id="memoriesList" class="muted">Здесь появятся ваши моменты.</div></div>
+</section>
+<section id="hug" class="page">
+ <div class="card hero"><h2>Объятие на расстоянии</h2><div id="hugPulse">🫶</div><p>Нажми, чтобы отправить человеку тёплое объятие.</p><button id="sendHug">Отправить объятие</button><p class="muted" id="hugInfo">Ваши объятия появятся здесь.</p></div>
+</section>
+<section id="voice" class="page">
+ <div class="card"><h2>🎙️ Голосовое послание</h2><p class="muted">Запишите короткое сообщение и сохраните его в общей комнате. Браузер попросит доступ к микрофону.</p><div class="row"><button id="recordVoice">● Начать запись</button><button class="secondary" id="stopVoice" disabled>Остановить</button></div><p id="recordStatus" class="muted">Запись ещё не начата.</p></div>
+ <div class="card"><h2>Голосовые для вас</h2><div id="voicesList" class="muted">Пока нет записей.</div></div>
+</section>
+<section id="games" class="page">
+ <div class="card"><h2>🎲 Вопрос друг другу</h2><p id="question" class="letter">Нажмите кнопку, чтобы получить вопрос.</p><button id="newQuestion">Новый вопрос</button></div>
+ <div class="card"><h2>💗 Насколько хорошо мы знаем друг друга?</h2><p class="muted">Выберите ответ, а потом сравните его с ответом партнёра в переписке.</p><p id="quizQuestion"></p><div id="quizOptions"></div><p id="quizResult" class="muted"></p><button class="secondary" id="newQuiz">Другой раунд</button></div>
+</section>
+<section id="settings" class="page">
+ <div class="card"><h2>Настройки комнаты</h2><label class="muted">Ваше имя</label><input id="settingsName" placeholder="Имя"><button id="saveName">Сохранить имя</button><hr style="border:0;border-top:1px solid #f4dce6;margin:18px 0"><h3>Уведомления</h3><p class="muted">Можно включить уведомления в браузере. На iPhone push-уведомления для сайта требуют установки на экран «Домой» и отдельной настройки push-сервиса; в этой версии есть обновление комнаты и уведомления внутри сайта.</p><button class="secondary" id="enableNotifications">Разрешить уведомления браузера</button><p class="muted" id="notifyStatus"></p><button class="ghost" id="leaveRoom">Выйти из комнаты на этом устройстве</button></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-page="home">♡<br>Главная</button><button data-page="letters">✉<br>Письма</button><button data-page="memories">▧<br>Моменты</button><button data-page="voice">♫<br>Голос</button><button data-page="games">✧<br>Игры</button>
+</nav>
+<footer>Сделано с нежностью · храните код комнаты только с тем, кому доверяете</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,onSnapshot,collection,addDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+
+// 1) Вставьте конфигурацию Firebase из консоли Firebase.
+const firebaseConfig = {
+  apiKey: "AIzaSyC9-xFUHHkA-YqJjmyKfR2A5zFBuu9dgxg",
+  authDomain: "love-distance-32c53.firebaseapp.com",
+  projectId: "love-distance-32c53",
+  storageBucket: "love-distance-32c53.firebasestorage.app",
+  messagingSenderId: "908496005781",
+  appId: "1:908496005781:web:ada9f92c7680f8536b499c",
+  measurementId: "G-1FZH9QELN5"
+};
+const configured = !Object.values(firebaseConfig).some(v=>String(v).startsWith("PASTE_"));
+let db, storage, roomId="", roomUnsub=[], myName=localStorage.getItem("ld_name")||"", recorder, chunks=[];
+const $=id=>document.getElementById(id);
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===p));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.page===p))}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+if(configured){const app=initializeApp(firebaseConfig);db=getFirestore(app);storage=getStorage(app)}
+function roomRef(){return doc(db,"rooms",roomId)}
+async function ensureConfigured(){if(!configured){toast("Сначала подключите Firebase по инструкции в README.");return false}return true}
+async function create(){if(!await ensureConfigured())return;myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);roomId=Math.random().toString(36).slice(2,8).toUpperCase();await setDoc(roomRef(),{createdAt:serverTimestamp(),members:[myName],meetDate:"",lastHug:null});await enterRoom()}
+async function join(){if(!await ensureConfigured())return;roomId=$("roomCode").value.trim().toUpperCase();if(!roomId)return toast("Введите код комнаты");const s=await getDoc(roomRef());if(!s.exists())return toast("Комната с таким кодом не найдена");myName=$("yourName").value.trim()||"Я";localStorage.setItem("ld_name",myName);await updateDoc(roomRef(),{members:[...(s.data().members||[]),myName]});await enterRoom()}
+async function enterRoom(){localStorage.setItem("ld_room",roomId);$("pairControls").classList.add("hidden");$("connectedBox").classList.remove("hidden");$("shareCode").textContent=roomId;$("pairStatus").textContent="Комната подключена. Поделитесь кодом со своим человеком.";listenRoom();listenCollection("letters","lettersList",d=>`<div class="item"><span class="tag">${esc(d.from||"Кто-то")}</span> <b>${esc(d.title||"Письмо")}</b><p class="letter">${esc(d.text||"")}</p></div>`);listenCollection("memories","memoriesList",d=>`<div class="item"><b>${esc(d.title||"Момент")}</b><p>${esc(d.text||"")}</p><span class="muted">${esc(d.from||"")}</span></div>`);listenCollection("voices","voicesList",d=>`<div class="item"><b>🎙️ ${esc(d.from||"Голосовое")}</b><audio controls src="${d.url}"></audio></div>`)}
+function listenRoom(){roomUnsub.forEach(f=>f());roomUnsub=[];roomUnsub.push(onSnapshot(roomRef(),s=>{if(!s.exists())return;const d=s.data();$("meetDate").value=d.meetDate||"";updateCountdown(d.meetDate);if(d.lastHug){$("hugInfo").textContent=(d.lastHug.from||"Ваш человек")+" отправил(а) вам объятие 💗";$("hugPulse").textContent="💗"}$("welcome").textContent="Привет, "+myName+" ♡"}))}
+function listenCollection(name,target,render){roomUnsub.push(onSnapshot(query(collection(db,"rooms",roomId,name),orderBy("createdAt","desc")),snap=>{$(target).innerHTML=snap.empty?"Пока здесь пусто.":snap.docs.map(x=>render(x.data())).join("")}))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("createRoom").onclick=create;$("joinToggle").onclick=()=>$("joinBox").classList.toggle("hidden");$("joinRoom").onclick=join;
+$("copyCode").onclick=async()=>{await navigator.clipboard.writeText(roomId);toast("Код скопирован")};
+$("sendLetter").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("letterText").value.trim();if(!text)return toast("Напишите письмо");await addDoc(collection(db,"rooms",roomId,"letters"),{title:$("letterTitle").value.trim()||"Для тебя",text,from:myName,createdAt:serverTimestamp()});$("letterText").value="";$("letterTitle").value="";toast("Письмо отправлено 💌")};
+$("addMemory").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");const text=$("memoryText").value.trim();if(!text)return toast("Добавьте описание");await addDoc(collection(db,"rooms",roomId,"memories"),{title:$("memoryTitle").value.trim()||"Наш момент",text,from:myName,createdAt:serverTimestamp()});$("memoryText").value="";$("memoryTitle").value="";toast("Сохранено в вашей истории")};
+$("saveDate").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");await updateDoc(roomRef(),{meetDate:$("meetDate").value});updateCountdown($("meetDate").value);toast("Дата встречи сохранена")};
+function updateCountdown(v){if(!v){$("countdown").innerHTML="—<small>Установите дату встречи</small>";return}const ms=new Date(v).getTime()-Date.now();if(ms<=0){$("countdown").innerHTML="Уже рядом ♡<small>Пусть встреча будет прекрасной</small>";return}const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);$("countdown").innerHTML=`${d} дн. ${h} ч. ${m} мин.<small>До вашей встречи</small>`}
+$("sendHug").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");await updateDoc(roomRef(),{lastHug:{from:myName,at:Date.now()}});$("hugPulse").textContent="💗";$("hugInfo").textContent="Объятие отправлено. Надеюсь, оно дошло ♡";toast("Объятие отправлено 🫶")};
+$("recordVoice").onclick=async()=>{if(!roomId)return toast("Сначала создайте комнату");if(!navigator.mediaDevices?.getUserMedia)return toast("Запись недоступна в этом браузере");try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});const path=ref(storage,`rooms/${roomId}/voice/${Date.now()}_${Math.random().toString(36).slice(2)}.webm`);await uploadBytes(path,blob);const url=await getDownloadURL(path);await addDoc(collection(db,"rooms",roomId,"voices"),{from:myName,url,createdAt:serverTimestamp()});$("recordStatus").textContent="Голосовое сохранено ♡";toast("Голосовое отправлено")};recorder.start();$("recordVoice").disabled=true;$("stopVoice").disabled=false;$("recordStatus").textContent="Идёт запись…"}catch(e){toast("Не удалось получить доступ к микрофону")}};
+$("stopVoice").onclick=()=>{if(recorder?.state==="recording"){recorder.stop();$("recordVoice").disabled=false;$("stopVoice").disabled=true}};
+$("saveName").onclick=()=>{myName=$("settingsName").value.trim()||"Я";localStorage.setItem("ld_name",myName);toast("Имя сохранено")};
+$("enableNotifications").onclick=async()=>{if(!("Notification"in window))return $("notifyStatus").textContent="Этот браузер не поддерживает уведомления";const p=await Notification.requestPermission();$("notifyStatus").textContent=p==="granted"?"Разрешение получено. Для настоящих push нужен дополнительный сервис.":"Уведомления не разрешены."};
+$("leaveRoom").onclick=()=>{roomUnsub.forEach(f=>f());roomUnsub=[];localStorage.removeItem("ld_room");roomId="";$("pairControls").classList.remove("hidden");$("connectedBox").classList.add("hidden");toast("Вы вышли из комнаты на этом устройстве")};
+const questions=["Какой момент нашего общения ты чаще всего вспоминаешь?","Куда мы отправимся в первую совместную поездку?","Что всегда поднимает тебе настроение?","Какой маленький ритуал мы могли бы завести?","Какое наше воспоминание хочется повторить?","Что тебе особенно нравится в наших разговорах?","Как выглядит идеальный вечер вместе?"];
+$("newQuestion").onclick=()=>$("question").textContent=questions[Math.floor(Math.random()*questions.length)];
+const quizzes=[{q:"Идеальный вечер вместе — это…",a:["Прогулка и разговоры","Фильм и уют","Спонтанное приключение"]},{q:"Куда бы отправились на выходные?",a:["К морю","В уютный город","На природу"]},{q:"Какой сюрприз приятнее?",a:["Письмо от руки","Неожиданный звонок","Маленький подарок"]}];
+function newQuiz(){const x=quizzes[Math.floor(Math.random()*quizzes.length)];$("quizQuestion").textContent=x.q;$("quizOptions").innerHTML=x.a.map(a=>`<button class="secondary" style="margin:3px" data-answer="${esc(a)}">${esc(a)}</button>`).join("");document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{$("quizResult").textContent="Твой ответ: "+b.dataset.answer+". Спроси своего человека, что выбрал(а) он/она!";$("quizOptions").querySelectorAll("button").forEach(x=>x.disabled=true)})}
+$("newQuiz").onclick=newQuiz;newQuiz();
+const saved=localStorage.getItem("ld_room");if(saved&&configured){roomId=saved;myName=myName||"Я";getDoc(roomRef()).then(s=>{if(s.exists())enterRoom();else localStorage.removeItem("ld_room")}).catch(()=>{})}
+$("settingsName").value=myName;$("yourName").value=myName;
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
